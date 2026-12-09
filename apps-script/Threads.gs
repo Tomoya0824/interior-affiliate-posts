@@ -97,6 +97,10 @@ function saveThreadsToken_(json) {
 
 /** 長期トークンを更新する（期限前ならいつでも可） */
 function refreshThreadsToken() {
+  guard_('refreshThreadsToken（月曜4時のトークン更新）', refreshThreadsToken_);
+}
+
+function refreshThreadsToken_() {
   const json = fetchJson_(THREADS_GRAPH + '/refresh_access_token?' + query_({
     grant_type: 'th_refresh_token',
     access_token: requireProp_('THREADS_TOKEN')

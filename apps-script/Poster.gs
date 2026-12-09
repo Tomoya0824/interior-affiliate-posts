@@ -20,12 +20,19 @@ const PICK_RULES = {
   maxPrice: 15000
 };
 
-// 曜日ごとの担当（日〜土）。家具より、置くだけで部屋が変わる照明・雑貨を多めに
-const GENRE_SCHEDULE = ['tableLamp', 'vase', 'sideTable', 'cushionCover', 'shelf', 'floorLight', 'wallDecor'];
+// 毎日1つずつ順番に回すジャンル（2026-12-10 改訂）
+//  以前は曜日ごとの固定（7日周期）で、毎週同じ曜日に同じジャンルが来ていた。
+//  今は日付の通し番号で回すので、同じジャンルが来るのは「ジャンルの数」日ごと（今は11日ごと）。
+//  家具より、置くだけで部屋が変わる照明・雑貨を間に挟む並び。
+const GENRE_ROTATION = ['tableLamp', 'vase', 'wallDecor', 'cushionCover', 'sideTable', 'pendant',
+  'floorLight', 'lowTable', 'mirror', 'shelf', 'stool'];
+// 2026-12-10 が並びの先頭（tableLamp）になるようにずらす数。並びを変えたら合わせて直す
+const GENRE_OFFSET = 4;
 
-// 季節の差し替え（MM-DD の範囲・曜日番号 0=日 … 6=土）
-const SEASONAL_OVERRIDES = [
-  { from: '11-01', to: '12-20', days: { 3: 'winterRug', 6: 'xmas' } }
+// 季節のジャンル（MM-DD の範囲のあいだだけ、every 日に1回、上の順番の代わりに入る）
+//  genres が2つなら交互に入るので、同じ季節ジャンルが来るのは every × 2 日ごと（今は8日ごと）
+const SEASONAL_GENRES = [
+  { from: '11-01', to: '12-20', every: 4, genres: ['xmas', 'winterRug'] }
 ];
 
 // 体への効果をうたう表現は使わない（薬機法対策）。商品名にあれば削る
@@ -37,14 +44,19 @@ function todayKey_() {
 }
 
 function todayGenreKey_() {
-  // 'u' は 1=月 … 7=日。GENRE_SCHEDULE は 0=日 … 6=土
-  const dow = Number(Utilities.formatDate(new Date(), 'Asia/Tokyo', 'u')) % 7;
-  const md = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'MM-dd');
-  for (let i = 0; i < SEASONAL_OVERRIDES.length; i++) {
-    const o = SEASONAL_OVERRIDES[i];
-    if (md >= o.from && md <= o.to && o.days[dow] && GENRES[o.days[dow]]) return o.days[dow];
+  const key = todayKey_();
+  const p = key.split('-').map(Number);
+  // 日本時間の日付を、1970-01-01 からの通し番号にする
+  const dayNo = Math.floor(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000);
+  const md = key.slice(5);
+  for (let i = 0; i < SEASONAL_GENRES.length; i++) {
+    const s = SEASONAL_GENRES[i];
+    if (md >= s.from && md <= s.to && dayNo % s.every === 0) {
+      const g = s.genres[Math.floor(dayNo / s.every) % s.genres.length];
+      if (GENRES[g]) return g;
+    }
   }
-  return GENRE_SCHEDULE[dow];
+  return GENRE_ROTATION[(dayNo + GENRE_OFFSET) % GENRE_ROTATION.length];
 }
 
 function todayGenre_() {
@@ -179,8 +191,36 @@ const THREADS_MAX = 500;
 const BODY_NG = NG_WORDS.concat(['最強', '絶対', '神アイテム', '間違いない', '使ってみ', '我が家', '買ってよかった',
   '疲れ', '健康', 'http', '#PR']);
 
+// 本文の文字数の上限（docs/writing-guide.md の「書いたあとの見直し」と同じ）
+const BODY_MAX = { pick: 320, single: 200, tips: 140, morning: 100 };
+
 function hasGitHub_() {
   return !!props_().getProperty('GITHUB_TOKEN');
+}
+
+// ---------------------------------------------------------------
+// 失敗の通知（2026-12-10 追加）
+//  11/22〜12/9 は投稿が失敗し続けていたのに、ログに残るだけで気づけなかった。
+//  失敗したとき・予定と違う動きをしたときは、スクリプトの持ち主にメールで知らせる。
+// ---------------------------------------------------------------
+function notify_(subject, body) {
+  Logger.log('[通知] ' + subject + '\n' + body);
+  try {
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), '[Room Totonoe] ' + subject,
+      body + '\n\n（' + todayKey_() + ' / Apps Script の「実行数」で詳しいログを見られます）');
+  } catch (e) {
+    Logger.log('通知メールを送れませんでした：' + e.message);
+  }
+}
+
+/** 関数を実行し、失敗したらメールで知らせてから、失敗として終える */
+function guard_(name, fn) {
+  try {
+    return fn();
+  } catch (e) {
+    notify_(name + ' が失敗しました', e.message + '\n\n' + (e.stack || ''));
+    throw e;
+  }
 }
 
 function candidateFromItem_(item) {
@@ -201,7 +241,9 @@ function candidateFromItem_(item) {
 }
 
 /** 朝：候補商品を3つ選んで GitHub に保存する */
-function collectCandidates() {
+function collectCandidates() { guard_('collectCandidates（朝7時の候補集め）', collectCandidates_); }
+
+function collectCandidates_() {
   const key = todayGenreKey_();
   const genre = GENRES[key];
   const items = pickItems_(genre, 3).map(candidateFromItem_);
@@ -243,8 +285,9 @@ function normalizePost_(post) {
   };
 }
 
-function checkBody_(body, minLen) {
+function checkBody_(body, minLen, maxLen) {
   if (body.length < minLen) return '本文が短すぎます（' + body.length + '文字）';
+  if (maxLen && body.length > maxLen) return '本文が長すぎます（' + body.length + '文字。上限は' + maxLen + '文字）';
   const bad = BODY_NG.filter(function (w) { return body.indexOf(w) >= 0; });
   if (bad.length) return '本文に使えない表現があります：' + bad.join('、');
   if (/#\S/.test(body)) return '本文にハッシュタグがあります（トピックは topic で指定）';
@@ -269,6 +312,7 @@ function linkReplyText_(cand, label, num) {
 function todaysPost_() {
   const date = todayKey_();
   const genre = todayGenre_();
+  let warning = 'GitHubのトークン（GITHUB_TOKEN）が未設定のため';
   if (hasGitHub_()) {
     try {
       const postFile = ghGetFile('queue/posts/' + date + '.json');
@@ -279,7 +323,8 @@ function todaysPost_() {
         const picked = post.items.map(function (it) {
           return { cand: cands.filter(function (c) { return c.code === it.code; })[0], label: it.label };
         }).filter(function (p) { return !!p.cand; });
-        const problem = picked.length !== post.items.length ? '候補にない商品コードがあります' : checkBody_(post.body, 40);
+        const problem = picked.length !== post.items.length ? '候補にない商品コードがあります'
+          : checkBody_(post.body, 40, BODY_MAX[post.format]);
         if (!problem) {
           const multi = picked.length >= 2;
           const mainText = PR_LABEL + '\n' + post.body + '\n\n楽天市場のリンクはリプ欄に置いています';
@@ -294,21 +339,23 @@ function todaysPost_() {
               format: post.format, hook: post.hook, topic: post.topic, source: 'claude'
             };
           }
-          Logger.log('本文が長すぎるため、従来の文面で投稿します');
+          warning = '本文が長すぎるため（【PR】と案内を足すと' + mainText.length + '文字）';
         } else {
-          Logger.log(problem + '。従来の文面で投稿します');
+          warning = problem;
         }
       } else {
-        Logger.log('今日のClaudeの投稿文が見つからないため、従来の文面で投稿します');
+        warning = postFile ? '今日の候補（queue/candidates/）が見つからないため' : '今日のClaudeの投稿文（queue/posts/）が見つからないため';
       }
     } catch (e) {
-      Logger.log('Claudeの投稿文を読めなかったため、従来の文面で投稿します：' + e.message);
+      warning = 'Claudeの投稿文を読めなかったため：' + e.message;
     }
   }
+  Logger.log(warning + '。従来の文面で投稿します');
   const item = pickItem_(genre);
   return {
     main: { text: buildPostText_(item, genre), images: [item.images[0]], topicTag: 'インテリア' },
-    replies: [], codes: [item.code], format: 'template', hook: '', topic: 'インテリア', source: 'template'
+    replies: [], codes: [item.code], format: 'template', hook: '', topic: 'インテリア', source: 'template',
+    warning: warning
   };
 }
 
@@ -322,9 +369,15 @@ function previewDaily() {
 }
 
 /** 毎日の商品投稿 */
-function postDaily() {
+function postDaily() { guard_('postDaily（20時の商品投稿）', postDaily_); }
+
+function postDaily_() {
   const p = todaysPost_();
   const postId = publishThreads(p.main);
+  if (p.warning) {
+    notify_('20時の商品投稿を、従来の文面で出しました',
+      p.warning + '、Claudeの文章の代わりに従来の文面で投稿しました。\nqueue/posts/ と queue/candidates/ の今日のファイルを確認してください。');
+  }
   p.codes.forEach(rememberPosted_);
   Logger.log('Threadsに投稿しました（' + p.source + '）：' + postId);
 
@@ -349,7 +402,10 @@ function postDaily() {
       publishThreads({ text: p.replies[replyIds.length] });
     } catch (e2) {
       Logger.log('リンク投稿にも失敗しました：' + e2.message);
+      replyError += ' / リンクだけの投稿も失敗：' + e2.message;
     }
+    notify_('商品投稿のリプ欄にリンクを置けませんでした',
+      replyError + '\n本文は投稿済みです。返信の権限が無い場合は threadsStep1 → threadsStep2 でトークンを取り直してください。');
   }
 
   if (hasGitHub_()) {
@@ -360,7 +416,8 @@ function postDaily() {
         text: p.main.text, replies: p.replies
       }, null, 2), 'Record post for ' + todayKey_());
     } catch (e) {
-      Logger.log('投稿記録の保存に失敗しました（投稿自体は完了）：' + e.message);
+      notify_('投稿の記録を保存できませんでした（投稿自体は完了）', e.message +
+        '\n記録が無いと、23時の数字の保存でこの投稿が数えられません。GITHUB_TOKEN の期限を確認してください。');
     }
   }
 }
@@ -377,25 +434,25 @@ function todaysText_(dir) {
   if (!file) return null;
   const data = JSON.parse(file.text);
   const body = String(data.body || '').trim();
-  const problem = checkBody_(body, dir === 'morning' ? 20 : 60);
-  if (problem) {
-    Logger.log(dir + '：' + problem + '。今日は投稿しません');
-    return null;
-  }
+  const problem = checkBody_(body, dir === 'morning' ? 20 : 60, BODY_MAX[dir]);
+  if (problem) return { problem: problem };
   const topic = data.topic || ((data.hashtags || [])[0] || '').replace(/^#/, '') || 'インテリア';
   return { text: body.slice(0, THREADS_MAX), topic: topic, theme: data.theme || '', hook: data.hook || '' };
 }
 
 function previewText_(dir) {
   const t = todaysText_(dir);
+  if (t && t.problem) { Logger.log(dir + '：' + t.problem + '。この内容では投稿しません'); return; }
   Logger.log(t ? 'テーマ：' + t.theme + '\nトピック：' + t.topic + '\n文字数：' + t.text.length + '\n\n' + t.text
     : '今日の ' + dir + ' の投稿はまだありません');
 }
 
 function postText_(dir, suffix) {
+  const label = dir === 'morning' ? '9時の問いかけ' : '12時のコツ';
   const t = todaysText_(dir);
-  if (!t) {
-    Logger.log('今日の ' + dir + ' の投稿がないため、何もしませんでした');
+  if (!t || t.problem) {
+    const why = t ? t.problem : 'queue/' + dir + '/' + todayKey_() + '.json がありません（朝のClaudeの定期実行が動いていない可能性）';
+    notify_(label + 'を投稿しませんでした', why);
     return;
   }
   const postId = publishThreads({ text: t.text, topicTag: t.topic });
@@ -405,14 +462,15 @@ function postText_(dir, suffix) {
       JSON.stringify({ date: todayKey_(), kind: dir, theme: t.theme, hook: t.hook, topic: t.topic, threadsId: postId, text: t.text }, null, 2),
       'Record ' + dir + ' post for ' + todayKey_());
   } catch (e) {
-    Logger.log('投稿記録の保存に失敗しました（投稿自体は完了）：' + e.message);
+    notify_('投稿の記録を保存できませんでした（投稿自体は完了）', e.message +
+      '\n記録が無いと、23時の数字の保存でこの投稿が数えられません。GITHUB_TOKEN の期限を確認してください。');
   }
 }
 
 function previewTip() { previewText_('tips'); }
-function postTipDaily() { postText_('tips', '-tip'); }
+function postTipDaily() { guard_('postTipDaily（12時のコツ）', function () { postText_('tips', '-tip'); }); }
 function previewMorning() { previewText_('morning'); }
-function postMorningDaily() { postText_('morning', '-morning'); }
+function postMorningDaily() { guard_('postMorningDaily（9時の問いかけ）', function () { postText_('morning', '-morning'); }); }
 
 // ---------------------------------------------------------------
 // トリガー
@@ -425,7 +483,8 @@ function setupAllTriggers() {
   replaceTrigger_('postTipDaily', 12);
   replaceTrigger_('postDaily', 20);
   replaceTrigger_('collectInsights', 23);
-  Logger.log('トリガーを作りました：7時台 候補 / 9時台 朝の問いかけ / 12時台 コツ / 20時台 商品 / 23時台 数字の記録');
+  setupThreadsRefreshTrigger();
+  Logger.log('トリガーを作りました：7時台 候補 / 9時台 朝の問いかけ / 12時台 コツ / 20時台 商品 / 23時台 数字の記録 / 月曜4時 トークン更新');
 }
 
 function setupTipTrigger() { replaceTrigger_('postTipDaily', 12); }

@@ -32,7 +32,9 @@ function mediaInsights_(mediaId, token) {
 }
 
 /** 毎晩：直近7日の投稿の数字を保存する */
-function collectInsights() {
+function collectInsights() { guard_('collectInsights（23時の数字の記録）', collectInsights_); }
+
+function collectInsights_() {
   const token = requireProp_('THREADS_TOKEN');
   const userId = requireProp_('THREADS_USER_ID');
   const result = { date: todayKey_(), collectedAt: new Date().toISOString(), posts: [], account: {}, errors: [] };

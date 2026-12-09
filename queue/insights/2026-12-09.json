@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-09",
+  "collectedAt": "2026-12-09T14:53:34.738Z",
+  "posts": [],
+  "account": {},
+  "errors": [
+    "followers_count：APIエラー (403): Application does not have permission for this action",
+    "clicks：APIエラー (403): Application does not have permission for this action"
+  ]
+}

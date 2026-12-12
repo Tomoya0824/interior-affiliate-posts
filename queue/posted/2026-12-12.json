@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-12",
+  "kind": "product",
+  "codes": [
+    "lifestyleweb:10001139",
+    "ayuwara:10084038",
+    "curtains2018:10004140"
+  ],
+  "code": "lifestyleweb:10001139",
+  "source": "claude",
+  "format": "pick",
+  "hook": "scene",
+  "topic": "インテリア雑貨",
+  "threadsId": "18213811597368588",
+  "replyIds": [],
+  "replyError": "APIエラー (403): Application does not have permission for this action",
+  "text": "【PR】\n子どもが寝たあと、ソファから見える白い壁\nおもちゃを片付け終えて座ると、何もない壁がやけに広く見える。何か飾りたいのに、選べないまま。\n①シロフクロウのアートパネル　植物で描いたフクロウと落ち着いた青。32cm角の木製フレームで、ソファの上に1枚だけ\n②菜の花と太陽のファブリックパネル　約300gと軽く、落ちても割れないつくり。子どもが通る玄関に\n③北欧の花柄のファブリックパネル　綿100%で、色は9色、サイズは4つから。小さめを棚の上に立てかけて\nどれが好きですか？番号で教えてください\n\n楽天市場のリンクはリプ欄に置いています",
+  "replies": [
+    "【PR】①シロフクロウのアートパネル\n★4.91（レビュー33件）・9,700円〜（投稿時点）\n楽天市場で見る ▶\nhttps://hb.afl.rakuten.co.jp/hgc/g00sj8xo.r9acl8b9.g00sj8xo.r9acm23e/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Flifestyleweb%2F3901-slflpt-fr30-1-sno%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Flifestyleweb%2Fi%2F10001139%2F&rafcid=wsc_i_is_6a0b623b-f8ff-4021-b7cc-2c467a86638f",
+    "【PR】②菜の花と太陽のファブリックパネル\n★4.64（レビュー45件）・1,870円〜（投稿時点）\n楽天市場で見る ▶\nhttps://hb.afl.rakuten.co.jp/hgc/g00qgyjo.r9aclc76.g00qgyjo.r9acm7ea/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fayuwara%2Fzpt-61612%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fayuwara%2Fi%2F10084038%2F&rafcid=wsc_i_is_6a0b623b-f8ff-4021-b7cc-2c467a86638f",
+    "【PR】③北欧の花柄のファブリックパネル\n★4.64（レビュー33件）・2,480円〜（投稿時点）\n楽天市場で見る ▶\nhttps://hb.afl.rakuten.co.jp/hgc/g00t66do.r9aclb9f.g00t66do.r9acm3d2/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fcurtains2018%2Fz-1-mini01%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fcurtains2018%2Fi%2F10004140%2F&rafcid=wsc_i_is_6a0b623b-f8ff-4021-b7cc-2c467a86638f"
+  ]
+}

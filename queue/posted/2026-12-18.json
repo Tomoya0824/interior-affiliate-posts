@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-18",
+  "kind": "product",
+  "codes": [
+    "stylish-interior:10001217",
+    "miruo-ledmirror:10000214",
+    "urban-eden:10000029"
+  ],
+  "code": "stylish-interior:10001217",
+  "source": "claude",
+  "format": "pick",
+  "hook": "question",
+  "topic": "おしゃれ家具",
+  "threadsId": "18118042325192665",
+  "replyIds": [],
+  "replyError": "APIエラー (403): Application does not have permission for this action",
+  "text": "【PR】\n散歩に出る前の身支度、全身まで見えていますか？\nリードを手に取ると、足元で跳ねて待つ犬。服を確かめたいのに、映るのは洗面所の小さな鏡だけ。\n①縁のない細い姿見　幅30×高さ150cm、飛散防止と床キズ防止のつくり。玄関の壁ぎわに立てて、出がけに全身を\n②アーチ型の大きなミラー　180×80cmで、色はブラック・シルバー・ゴールド。リビングの壁に立て掛けて\n③高さを変えられる卓上ミラー　両面ライト付き、倍率は3・5・7・10倍から。洗面所の棚に置いて顔まわりを\n自分の部屋なら、どれを置きますか？番号で教えてください\n\n楽天市場のリンクはリプ欄に置いています",
+  "replies": [
+    "【PR】①縁のない細い姿見\n★4.50（レビュー2,696件）・7,990円〜（投稿時点）\n楽天市場で見る ▶\nhttps://hb.afl.rakuten.co.jp/hgc/g00pypeo.r9acl584.g00pypeo.r9acmdf7/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fstylish-interior%2F24-51%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fstylish-interior%2Fi%2F10001217%2F&rafcid=wsc_i_is_6a0b623b-f8ff-4021-b7cc-2c467a86638f",
+    "【PR】②アーチ型の大きなミラー\n★4.45（レビュー191件）・14,780円〜（投稿時点）\n楽天市場で見る ▶\nhttps://hb.afl.rakuten.co.jp/hgc/g00tg1so.r9acl276.g00tg1so.r9acmf61/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fmiruo-ledmirror%2Fjj01501zze%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fmiruo-ledmirror%2Fi%2F10000214%2F&rafcid=wsc_i_is_6a0b623b-f8ff-4021-b7cc-2c467a86638f",
+    "【PR】③高さを変えられる卓上ミラー\n★4.64（レビュー151件）・6,480円〜（投稿時点）\n楽天市場で見る ▶\nhttps://hb.afl.rakuten.co.jp/hgc/g00uji7o.r9acl15e.g00uji7o.r9acmea8/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Furban-eden%2Fue-022%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Furban-eden%2Fi%2F10000029%2F&rafcid=wsc_i_is_6a0b623b-f8ff-4021-b7cc-2c467a86638f"
+  ]
+}

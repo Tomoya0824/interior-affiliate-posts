@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-22",
+  "kind": "product",
+  "codes": [
+    "hanko-online:10002639",
+    "hakusan:10004494",
+    "churacy:10000000"
+  ],
+  "code": "hanko-online:10002639",
+  "source": "claude",
+  "format": "pick",
+  "hook": "number",
+  "topic": "インテリア雑貨",
+  "threadsId": "18122095169034434",
+  "replyIds": [],
+  "replyError": "APIエラー (403): Application does not have permission for this action",
+  "text": "【PR】\n花のある一角をつくる、タイプ違いの3つ\n家具もまだそろわない部屋。帰り道に花を買っても、挿す先はコップか空き瓶になりがち。\n\n①裾広がりのガラス花瓶　厚みのあるガラスで、グレーとクリアの2色。枝ものを1本挿して、低い棚の上に\n②花を抱えたネコのランプ　高さ15cmほどで、花びらに小さな白い灯り。玄関の靴箱の上に\n③リボン付きの小さな花瓶　口がすぼまった形で、2〜3本からまとまる。食卓やベッドの横に\n\nどれが好きですか？番号で教えてください\n\n楽天市場のリンクはリプ欄に置いています",
+  "replies": [
+    "【PR】①裾広がりのガラス花瓶\n★4.82（レビュー176件）・3,850円〜（投稿時点）\n楽天市場で見る ▶\nhttps://hb.afl.rakuten.co.jp/hgc/g00swzoo.r9aclb0f.g00swzoo.r9acmfff/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fhanko-online%2F07-6502%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fhanko-online%2Fi%2F10002639%2F&rafcid=wsc_i_is_6a0b623b-f8ff-4021-b7cc-2c467a86638f",
+    "【PR】②花を抱えたネコのランプ\n★4.53（レビュー152件）・3,410円〜（投稿時点）\n楽天市場で見る ▶\nhttps://hb.afl.rakuten.co.jp/hgc/g00pjdlo.r9acl231.g00pjdlo.r9acm3e4/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fhakusan%2Fswa6451%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fhakusan%2Fi%2F10004494%2F&rafcid=wsc_i_is_6a0b623b-f8ff-4021-b7cc-2c467a86638f",
+    "【PR】③リボン付きの小さな花瓶\n★4.70（レビュー102件）・1,830円〜（投稿時点）\n楽天市場で見る ▶\nhttps://hb.afl.rakuten.co.jp/hgc/g00u2i3o.r9aclb28.g00u2i3o.r9acmd1c/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fchuracy%2F10000000%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fchuracy%2Fi%2F10000000%2F&rafcid=wsc_i_is_6a0b623b-f8ff-4021-b7cc-2c467a86638f"
+  ]
+}
